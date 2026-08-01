@@ -180,7 +180,8 @@ def test_end_to_end_pipeline_is_causal(panel: pd.DataFrame) -> None:
     learner, and the learner feeds the combined portfolio. A leak anywhere in
     that chain shows up here even if each component passes on its own.
     """
-    from nra import learners, portfolio as pf
+    from nra import learners
+    from nra import portfolio as pf
 
     rebal = data.rebalance_dates(panel.index, "M")
     cut = len(rebal) // 2

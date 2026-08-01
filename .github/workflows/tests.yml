@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # The Kenneth French files are not committed, so the first run downloads
+      # them. Caching keeps the test suite fast and avoids hammering Dartmouth
+      # on every push. The key is tied to the loader, so changing which files
+      # are fetched invalidates the cache.
+      - name: Cache the French library download
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: french-${{ hashFiles('nra/data.py') }}
+          restore-keys: french-
+
+      - name: Install
+        run: pip install -r requirements.txt ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Test
+        run: pytest -q

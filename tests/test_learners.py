@@ -57,7 +57,9 @@ def test_allocations_stay_in_the_simplex(n: int, T: int) -> None:
         alloc = learner.run(losses)
         assert alloc.shape == (T, n)
         assert np.all(alloc >= -1e-12), f"{learner.name} produced a negative allocation"
-        assert np.allclose(alloc.sum(axis=1), 1.0, atol=1e-9), f"{learner.name} allocations do not sum to one"
+        assert np.allclose(alloc.sum(axis=1), 1.0, atol=1e-9), (
+            f"{learner.name} allocations do not sum to one"
+        )
 
 
 def test_project_simplex_matches_a_brute_force_solution() -> None:
@@ -172,7 +174,8 @@ def test_fixed_share_tracks_a_switching_environment_better_than_hedge() -> None:
     fs = _regret(FixedShare(n, eta=eta, alpha=0.02).run(losses), losses)
     hedge = _regret(Hedge(n, eta=eta).run(losses), losses)
     shift_path, shift_loss = best_k_shift_sequence(losses, 5)
-    fs_track = float(np.einsum("tj,tj->t", FixedShare(n, eta=eta, alpha=0.02).run(losses), losses).sum() - shift_loss)
+    fs_alloc = FixedShare(n, eta=eta, alpha=0.02).run(losses)
+    fs_track = float(np.einsum("tj,tj->t", fs_alloc, losses).sum() - shift_loss)
     hedge_track = float(np.einsum("tj,tj->t", Hedge(n, eta=eta).run(losses), losses).sum() - shift_loss)
     assert fs_track < hedge_track, (
         f"fixed share tracking regret {fs_track:.1f} did not beat hedge {hedge_track:.1f}"
@@ -197,7 +200,9 @@ def test_k_shift_with_zero_switches_equals_the_best_fixed_expert() -> None:
 def test_k_shift_is_monotone_in_the_switch_budget() -> None:
     losses = RNG.normal(0.0, 1.0, size=(400, 6))
     totals = [best_k_shift_sequence(losses, k)[1] for k in range(0, 12, 2)]
-    assert all(b <= a + 1e-9 for a, b in zip(totals, totals[1:])), "more switches made the comparator worse"
+    assert all(b <= a + 1e-9 for a, b in zip(totals, totals[1:], strict=False)), (
+        "more switches made the comparator worse"
+    )
 
 
 def test_k_shift_matches_brute_force_on_a_tiny_problem() -> None:
@@ -209,7 +214,7 @@ def test_k_shift_matches_brute_force_on_a_tiny_problem() -> None:
         _, dp_total = best_k_shift_sequence(losses, k)
         best = np.inf
         for path in product(range(3), repeat=8):
-            switches = sum(1 for a, b in zip(path, path[1:]) if a != b)
+            switches = sum(1 for a, b in zip(path, path[1:], strict=False) if a != b)
             if switches > k:
                 continue
             total = sum(losses[t, j] for t, j in enumerate(path))

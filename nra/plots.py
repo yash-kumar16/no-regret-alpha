@@ -47,7 +47,7 @@ plt.rcParams.update(
         "grid.linewidth": 0.8,
         "font.size": 10,
         "axes.titlesize": 12,
-        "axes.titleweight": "bold",
+        "axes.titleweight": "semibold",
         "figure.dpi": 150,
         "savefig.bbox": "tight",
         "legend.frameon": False,
@@ -98,7 +98,7 @@ def _label_ends(ax: plt.Axes, series_by_name: dict[str, tuple[pd.Series, str]]) 
               for _, s, _ in entries]
     display_y = [p[1] for p in points]
     spread = _spread(display_y, 13.0)
-    for (name, s, colour), y0, y1 in zip(entries, display_y, spread):
+    for (name, s, colour), y0, y1 in zip(entries, display_y, spread, strict=True):
         ax.annotate(
             name,
             xy=(s.index[-1], float(s.iloc[-1])),
@@ -107,7 +107,7 @@ def _label_ends(ax: plt.Axes, series_by_name: dict[str, tuple[pd.Series, str]]) 
             color=colour,
             fontsize=9,
             va="center",
-            fontweight="normal",
+            fontweight="medium",
             annotation_clip=False,
         )
 
@@ -124,7 +124,7 @@ def _label_last(ax: plt.Axes, series: pd.Series, colour: str, text: str, dy: int
         color=colour,
         fontsize=9,
         va="center",
-        fontweight="normal",
+        fontweight="medium",
         annotation_clip=False,
     )
 
@@ -157,7 +157,10 @@ def dev_holdout_scatter(table: pd.DataFrame, path: Path, groups: dict[str, str])
     fig, ax = plt.subplots(figsize=(7.4, 6.0))
     order = ["online learner", "fitted baseline", "static benchmark", "hindsight oracle"]
     colours = {g: SERIES[i] for i, g in enumerate(order)}
-    markers = {"online learner": "o", "fitted baseline": "s", "static benchmark": "^", "hindsight oracle": "D"}
+    markers = {
+        "online learner": "o", "fitted baseline": "s",
+        "static benchmark": "^", "hindsight oracle": "D",
+    }
 
     lo = min(table["dev"].min(), table["holdout"].min()) - 0.15
     hi = max(table["dev"].max(), table["holdout"].max()) + 0.2
@@ -192,7 +195,7 @@ def dev_holdout_scatter(table: pd.DataFrame, path: Path, groups: dict[str, str])
             min(c[0] for c in coords) - 16.0
         )
         for (name, row), point, target_y in zip(
-            subset.iterrows(), coords, _spread([c[1] for c in coords], 16.0)
+            subset.iterrows(), coords, _spread([c[1] for c in coords], 16.0), strict=True
         ):
             x_data, y_data = inverse.transform((anchor, target_y))
             ax.plot(
@@ -208,7 +211,10 @@ def dev_holdout_scatter(table: pd.DataFrame, path: Path, groups: dict[str, str])
     _style(
         ax,
         "Concentration survived the holdout; diversification and fitting did not",
-        "Sharpe ratio, monthly rebalance, 10 bp one-way cost. Points below the diagonal lost ground out of sample.",
+        (
+            "Sharpe ratio, monthly rebalance, 10 bp one-way cost. "
+            "Points below the diagonal lost ground out of sample."
+        ),
         "holdout Sharpe, 2000 to 2025",
     )
     ax.set_xlabel("development Sharpe, 1968 to 1999")
@@ -235,7 +241,10 @@ def regret_paths(
     _style(
         ax,
         "Realised regret stayed far inside the theoretical bound",
-        "Cumulative loss minus the cumulative loss of the best single signal chosen with hindsight. Zero means matching it.",
+        (
+            "Cumulative loss minus the cumulative loss of the best single "
+            "signal chosen with hindsight. Zero means matching it."
+        ),
         "cumulative regret, return units",
     )
     ax.legend(loc="upper left", ncol=2, fontsize=9)
@@ -294,7 +303,10 @@ def cost_curves(curve: pd.DataFrame, path: Path, keep: list[str]) -> Path:
     _style(
         ax,
         "Where each combination rule stops paying",
-        "Holdout Sharpe against the assumed one-way transaction cost. The crossing point is the break-even cost.",
+        (
+            "Holdout Sharpe against the assumed one-way transaction "
+            "cost. The crossing point is the break-even cost."
+        ),
         "holdout Sharpe, 2000 to 2025",
     )
     ax.set_xlabel("assumed one-way cost, basis points")
@@ -342,7 +354,10 @@ def signal_performance_bar(summary: pd.DataFrame, path: Path) -> Path:
     _style(
         ax,
         "Most published signals do not work on this universe",
-        "Sharpe ratio of each signal traded on its own, 1968 to 2025, monthly rebalance. Directions are as published and were never flipped.",
+        (
+            "Sharpe ratio of each signal traded on its own, 1968 to 2025, monthly "
+            "rebalance. Directions are as published and were never flipped."
+        ),
         "",
     )
     ax.grid(True, axis="x", alpha=0.7)

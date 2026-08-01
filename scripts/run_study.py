@@ -234,12 +234,15 @@ def main() -> int:
         },
         FIGURES / f"equity_holdout{tag}.png",
         "AdaHedge tracked a static momentum blend; the fitted rule did not keep up",
-        "Net of 10 bp one-way cost. Holdout only: every choice in the pipeline was frozen at the end of 1999.",
+        (
+            "Net of 10 bp one-way cost. Holdout only: every choice "
+            "in the pipeline was frozen at the end of 1999."
+        ),
     )
     plots.dev_holdout_scatter(
         headline.drop(index=[i for i in ("oracle_shift",) if i in headline.index]),
         FIGURES / f"dev_vs_holdout{tag}.png",
-        groups=dict(zip(headline.index, headline["group"])),
+        groups=dict(zip(headline.index, headline["group"], strict=True)),
     )
     plots.regret_paths(
         {

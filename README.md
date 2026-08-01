@@ -1,3 +1,5 @@
+[![tests](https://github.com/yash-kumar16/no-regret-alpha/actions/workflows/tests.yml/badge.svg)](https://github.com/yash-kumar16/no-regret-alpha/actions/workflows/tests.yml)
+
 # no-regret-alpha
 
 **Combining alpha signals with online learning instead of fitting them, and
