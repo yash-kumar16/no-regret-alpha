@@ -1,0 +1,70 @@
+{
+  "config": {
+    "rebalance": "Q",
+    "cost_bps": 10.0,
+    "learner_loss": "gross",
+    "k_shift": 20,
+    "placebo_draws": 40,
+    "quick": true,
+    "suffix": "",
+    "verbose": false
+  },
+  "universe_assets": 48,
+  "daily_observations": 15833,
+  "rounds": 231,
+  "sample": [
+    "1968-09-30",
+    "2026-03-31"
+  ],
+  "n_trials_for_deflation": 69,
+  "variance_of_trial_sharpe": 0.00015134685061551104,
+  "pbo_over_combination_rules": {
+    "pbo": 0.32936507936507936,
+    "n_combinations": 252,
+    "median_logit": 0.8109302162163288
+  },
+  "pbo_over_signals": {
+    "pbo": 0.21428571428571427,
+    "n_combinations": 252,
+    "median_logit": 1.466337068793427
+  },
+  "factor_coverage_holdout": 1.0,
+  "factor_window_holdout": [
+    "2000-01-03",
+    "2025-03-31"
+  ],
+  "roll_mv_degenerate": true,
+  "deflated_sharpe": {
+    "adahedge": {
+      "dsr": 0.19633339757125062,
+      "sr_annual": 0.2968154476189008,
+      "expected_max_sr_annual": 0.46815177773840766,
+      "n_trials": 69.0
+    },
+    "hedge": {
+      "dsr": 0.15188719157321462,
+      "sr_annual": 0.2622083720365987,
+      "expected_max_sr_annual": 0.46815177773840766,
+      "n_trials": 69.0
+    },
+    "roll_mean": {
+      "dsr": 0.05055442795450282,
+      "sr_annual": 0.14072818654664804,
+      "expected_max_sr_annual": 0.46815177773840766,
+      "n_trials": 69.0
+    },
+    "uniform": {
+      "dsr": 0.08433668597962707,
+      "sr_annual": 0.19316428154363227,
+      "expected_max_sr_annual": 0.46815177773840766,
+      "n_trials": 69.0
+    },
+    "mom_family": {
+      "dsr": 0.24311376718439898,
+      "sr_annual": 0.3284607202349623,
+      "expected_max_sr_annual": 0.46815177773840766,
+      "n_trials": 69.0
+    }
+  },
+  "runtime_seconds": 128.5
+}
