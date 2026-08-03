@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 DEV_START = "1968-07-01"
 DEV_END = "1999-12-31"
 HOLDOUT_START = "2000-01-01"
-HOLDOUT_END = "2025-03-31"
+HOLDOUT_END = "2026-04-30"  # matches the README's stated window; rerun run_study.py to regenerate results/
 
 
 @dataclass

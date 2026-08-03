@@ -30,7 +30,18 @@ from scipy import stats as sps
 
 
 def annualised_return(returns: pd.Series, periods_per_year: int = 252) -> float:
+    """Annualised ARITHMETIC mean (mean per-period return x periods_per_year) -- an
+    expected-return figure, NOT compounded growth. Use cagr() for compounded growth."""
     return float(returns.mean() * periods_per_year)
+
+
+def cagr(returns: pd.Series, periods_per_year: int = 252) -> float:
+    """Compound annual growth rate from the realised return path (terminal wealth)."""
+    r = returns.dropna()
+    if len(r) == 0:
+        return float("nan")
+    total = float((1.0 + r).prod())
+    return float(total ** (periods_per_year / len(r)) - 1.0) if total > 0 else -1.0
 
 
 def annualised_vol(returns: pd.Series, periods_per_year: int = 252) -> float:
@@ -45,8 +56,10 @@ def sharpe(returns: pd.Series, periods_per_year: int = 252) -> float:
 
 
 def max_drawdown(returns: pd.Series) -> float:
-    curve = (1.0 + returns).cumprod()
-    return float((curve / curve.cummax() - 1.0).min())
+    # Prepend initial wealth 1.0 so a first-period loss is measured from the true
+    # starting peak (without this, an opening loss is treated as the peak -> MDD understated).
+    wealth = np.concatenate([[1.0], (1.0 + returns.to_numpy()).cumprod()])
+    return float((wealth / np.maximum.accumulate(wealth) - 1.0).min())
 
 
 def performance_summary(returns: pd.Series, periods_per_year: int = 252) -> dict[str, float]:
@@ -54,6 +67,7 @@ def performance_summary(returns: pd.Series, periods_per_year: int = 252) -> dict
     return {
         "n_periods": int(clean.shape[0]),
         "ann_return": annualised_return(clean, periods_per_year),
+        "cagr": cagr(clean, periods_per_year),
         "ann_vol": annualised_vol(clean, periods_per_year),
         "sharpe": sharpe(clean, periods_per_year),
         "skew": float(sps.skew(clean)) if len(clean) > 2 else float("nan"),
@@ -333,13 +347,20 @@ def stationary_block_bootstrap(
     n = len(clean)
     if n < 2 * block:
         raise ValueError("sample too short for the requested block length")
-    n_blocks = int(np.ceil(n / block))
     values = clean.to_numpy()
+    p = 1.0 / block  # geometric restart probability -> expected block length = `block`
 
     draws = []
     for _ in range(n_draws):
-        starts = rng.integers(0, n - block, size=n_blocks)
-        idx = np.concatenate([np.arange(s, s + block) for s in starts])[:n]
+        # true Politis-Romano stationary bootstrap: geometric (random) block lengths,
+        # random block starts, and wrap-around, so block boundaries are not fixed.
+        restart = rng.random(n) < p
+        restart[0] = True
+        heads = np.flatnonzero(restart)                 # block-start positions in the output
+        seglen = np.diff(np.append(heads, n))
+        block_start = np.repeat(rng.integers(0, n, size=heads.size), seglen)
+        offset = np.arange(n) - np.repeat(heads, seglen)
+        idx = (block_start + offset) % n                # wrap-around
         draws.append(statistic(pd.DataFrame(values[idx], columns=clean.columns)))
     return np.asarray(draws)
 
@@ -355,7 +376,8 @@ def sharpe_difference_test(
     conservative and would fail to detect a difference that is real.
     """
     frame = pd.concat([a.rename("a"), b.rename("b")], axis=1)
-    observed = sharpe(frame["a"].dropna()) - sharpe(frame["b"].dropna())
+    clean = frame.dropna(how="any")  # observed must use the SAME joint sample as the bootstrap
+    observed = sharpe(clean["a"]) - sharpe(clean["b"])
     draws = stationary_block_bootstrap(
         frame, lambda f: sharpe(f["a"]) - sharpe(f["b"]), n_draws, block, seed
     )
